@@ -2566,6 +2566,14 @@ class GithubReleaseProfileTests(unittest.TestCase):
         )
         self.assertEqual(self.versions("home-assistant.core", page), ["2026.10.3", "2026.10.4", "2026.11.0"])
 
+    def test_paperless_ngx_drops_the_v_and_pre_releases(self):
+        page = self.page(
+            "paperless-ngx/paperless-ngx",
+            ["v3.5.1", "v3.5.0", "v3.0.0-beta.rc1", "v3.4.2"],
+            "<li>Bump base image to v9.9.9</li>",
+        )
+        self.assertEqual(self.versions("paperless-ngx.paperless-ngx", page), ["3.4.2", "3.5.0", "3.5.1"])
+
     def test_pre_releases_only_is_an_error(self):
         page = self.page("esphome/esphome", ["2026.11.0b1", "2026.11.0b2"], "<li>2026.11.0</li>")
         with self.assertRaisesRegex(ValueError, "page layout may have changed"):
