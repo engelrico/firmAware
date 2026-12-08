@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "dresden-elektronik.conbee-ii",
+  "name": "ConBee II",
+  "manufacturer": "dresden elektronik",
+  "model": "ConBee II",
+  "category": "firmware",
+  "source_type": "text",
+  "source_url": "https://deconz.dresden-elektronik.de/deconz-firmware/",
+  "version_pattern": "href=\"deCONZ_ConBeeII_(0x[0-9a-fA-F]{8})\\.bin\\.GCF\""
+}

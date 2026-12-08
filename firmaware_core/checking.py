@@ -82,9 +82,15 @@ def version_sort_key(version: str) -> tuple:
     A single numeric block of one hundred million or more is treated as a
     legacy label (e. g. Philips Hue ``1978074000``) and ranked below
     multi-block labels (e. g. ``6.1.1978418030``).
+
+    A label that is entirely a hexadecimal number (e. g. deCONZ
+    ``0x264a0700``) is compared by its value.
     """
-    blocks = [int(block) for block in re.findall(r"[0-9]+", version or "")]
-    legacy = 0 if len(blocks) == 1 and blocks[0] >= 10**8 else 1
+    if re.fullmatch(r"0[xX][0-9a-fA-F]+", version or ""):
+        blocks, legacy = [int(version, 16)], 1
+    else:
+        blocks = [int(block) for block in re.findall(r"[0-9]+", version or "")]
+        legacy = 0 if len(blocks) == 1 and blocks[0] >= 10**8 else 1
     padded = (blocks + [0] * 12)[:12]
     return (legacy, *padded, version or "")
 

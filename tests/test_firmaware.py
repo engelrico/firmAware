@@ -878,6 +878,11 @@ class VersionSortKeyTests(unittest.TestCase):
             fw.version_sort_key("196606010"), fw.version_sort_key("6.3.1978545030")
         )
 
+    def test_hexadecimal_labels_compare_by_value(self):
+        # deCONZ firmware: the letters of a hex label must not split it into blocks.
+        labels = ["0x26420700", "0x264a0700", "0x26780700", "0x267A0700"]
+        self.assertEqual(sorted(reversed(labels), key=fw.version_sort_key), labels)
+
 
 class NotificationTests(unittest.TestCase):
     def setUp(self):
@@ -2578,6 +2583,28 @@ class GithubReleaseProfileTests(unittest.TestCase):
         page = self.page("esphome/esphome", ["2026.11.0b1", "2026.11.0b2"], "<li>2026.11.0</li>")
         with self.assertRaisesRegex(ValueError, "page layout may have changed"):
             self.versions("esphome.esphome", page)
+
+
+class ConBeeProfileTests(unittest.TestCase):
+    """The ConBee II profile reads one firmware line from a shared directory listing."""
+
+    PROFILES = Path(fw_web.__file__).resolve().parents[2] / "profiles"
+
+    def test_only_conbee_ii_deconz_firmware_files(self):
+        names = [
+            "ZShark_ConBeeII_0x31000700.bin.GCF",
+            "deCONZ_ConBeeIII_0x26550900.bin.GCF",
+            "deCONZ_ConBeeII_0x264a0700.bin.GCF",
+            "deCONZ_ConBeeII_0x264a0700.bin.GCF.md5",
+            "deCONZ_ConBeeII_0x26780700.bin.GCF",
+            "deCONZ_RaspBeeII_0x26700700.bin.GCF",
+        ]
+        page = "<pre>" + "".join(f'<a href="{name}">{name}</a>\n' for name in names) + "</pre>"
+        profile = fw.load_profile("dresden-elektronik.conbee-ii", self.PROFILES)
+        self.assertEqual(
+            sorted(fw.extract_versions("text", page, profile), key=fw.version_sort_key),
+            ["0x264a0700", "0x26780700"],
+        )
 
 
 class IgnoreVersionsTests(unittest.TestCase):
