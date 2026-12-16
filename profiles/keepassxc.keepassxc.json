@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "keepassxc.keepassxc",
+  "name": "KeePassXC",
+  "manufacturer": "KeePassXC",
+  "model": "KeePassXC for macOS",
+  "category": "software",
+  "source_type": "text",
+  "source_url": "https://github.com/keepassxreboot/keepassxc/releases",
+  "version_pattern": "href=\"#release-([0-9]+\\.[0-9]+\\.[0-9]+)\""
+}

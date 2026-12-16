@@ -2579,6 +2579,14 @@ class GithubReleaseProfileTests(unittest.TestCase):
         )
         self.assertEqual(self.versions("paperless-ngx.paperless-ngx", page), ["3.4.2", "3.5.0", "3.5.1"])
 
+    def test_keepassxc_tags_have_no_v_and_pre_releases_are_dropped(self):
+        page = self.page(
+            "keepassxreboot/keepassxc",
+            ["2.7.10", "2.7.9", "2.8.0-beta1"],
+            "<li>Update bundled library to 9.9.9</li>",
+        )
+        self.assertEqual(self.versions("keepassxc.keepassxc", page), ["2.7.10", "2.7.9"])
+
     def test_pre_releases_only_is_an_error(self):
         page = self.page("esphome/esphome", ["2026.11.0b1", "2026.11.0b2"], "<li>2026.11.0</li>")
         with self.assertRaisesRegex(ValueError, "page layout may have changed"):
