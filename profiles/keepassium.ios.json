@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "keepassium.ios",
+  "name": "KeePassium (iOS)",
+  "manufacturer": "KeePassium Labs",
+  "model": "KeePassium for iOS",
+  "category": "software",
+  "source_type": "json",
+  "source_url": "https://itunes.apple.com/lookup?id=1435127111&country=de",
+  "source_page": "https://apps.apple.com/de/app/id1435127111",
+  "items_key": "results",
+  "version_key": "version"
+}
