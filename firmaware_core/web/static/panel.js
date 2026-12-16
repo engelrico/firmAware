@@ -188,7 +188,7 @@ function renderPanel(entry) {
     fact("Category", dash(entry.category)),
     entry.kind === "profile" ? fact("Profile", el("span", { class: "mono", text: entry.profile })) : null,
     fact("Last check", formatTime(entry.last_checked)),
-    fact("Last version", el("span", { class: "mono", text: dash(entry.latest_version) })),
+    fact("Newest version", el("span", { class: "mono", text: dash(entry.latest_version) })),
     fact("First seen", entry.first_seen ? formatTime(entry.first_seen) : "–"),
     fact("Installed", el("span", { class: "mono", text: dash(entry.installed_version) })),
     entry.installed_state ? fact("State", stateBadge(entry)) : null,

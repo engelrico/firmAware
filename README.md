@@ -234,7 +234,7 @@ the current version label yourself.
 ## Web interface
 
 `--serve` starts a local web interface with the status table as start page
-(grouped by category, with installed version and state), a details panel with the
+(grouped by category, with newest and installed version and state), a details panel with the
 version history, search, and filters. It works on phones and follows the system
 light/dark theme.
 

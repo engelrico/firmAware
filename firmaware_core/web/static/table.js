@@ -1,7 +1,7 @@
 // The status table (start page), grouped by category.
 
 import { CATEGORIES, categoryKey, isOutdated, orderAfterDrop, state, visibleEntries } from "./state.js";
-import { $, announceChange, api, dash, el, formatTime, linkEl, toast } from "./util.js";
+import { $, announceChange, api, dash, el, linkEl, toast } from "./util.js";
 
 export function stateBadge(entry) {
   if (entry.error) return el("span", { class: "badge error", title: entry.error, text: "config error" });
@@ -11,12 +11,26 @@ export function stateBadge(entry) {
 
 function renderSummary() {
   const total = state.entries.length;
+  const current = state.entries.filter((entry) => entry.enabled && !entry.error && entry.installed_state === "current").length;
   const outdated = state.entries.filter(isOutdated).length;
   const disabled = state.entries.filter((entry) => !entry.enabled).length;
-  const parts = [`${total} ${total === 1 ? "entry" : "entries"}`];
-  if (outdated) parts.push(`${outdated} outdated`);
-  if (disabled) parts.push(`${disabled} disabled`);
-  $("#summary").textContent = parts.join(" · ");
+  const tiles = [
+    ["total", total, total === 1 ? "entry" : "entries"],
+    ["current", current, "up to date"],
+    ["outdated", outdated, "outdated"],
+    ["disabled", disabled, "disabled"],
+  ];
+  $("#summary").replaceChildren(
+    ...tiles.map(([kind, count, label]) =>
+      el(
+        "div",
+        { class: `stat ${kind}${count ? "" : " zero"}` },
+        el("strong", { text: String(count) }),
+        " ",
+        el("span", { text: label }),
+      ),
+    ),
+  );
 }
 
 // Dragging is only unambiguous without a filter or search.
@@ -46,25 +60,27 @@ function entryRow(entry, openPanel) {
   });
   const row = el(
     "tr",
-    { class: entry.enabled ? "" : "off", dataset: { id: entry.id } },
+    { class: [entry.enabled ? "" : "off", isOutdated(entry) ? "is-outdated" : ""].join(" ").trim(), dataset: { id: entry.id } },
     el(
       "td",
       { class: "cell-name", "data-label": "Entry" },
       nameButton,
       entry.enabled ? "" : el("span", { class: "muted", text: " [off]" }),
     ),
-    el("td", { class: "nowrap", "data-label": "Last check" }, formatTime(entry.last_checked)),
-    el("td", { class: "mono", "data-label": "Last version" }, dash(entry.latest_version)),
-    el("td", { class: "nowrap", "data-label": "First seen" }, entry.first_seen ? formatTime(entry.first_seen) : "–"),
+    el("td", { class: "mono cell-newest", "data-label": "Newest version" }, dash(entry.latest_version)),
     el("td", { class: "mono", "data-label": "Installed" }, dash(entry.installed_version)),
     el("td", { "data-label": "State" }, stateBadge(entry)),
     el(
       "td",
       { class: "cell-links nowrap", "data-label": "Links" },
-      linkEl(entry.device_url, "Device", { title: `Open the device: ${entry.device_url}` }),
-      entry.device_url && entry.source_page ? " · " : "",
-      linkEl(entry.source_page, "Source", { title: `Firmware source: ${entry.source_page}` }),
-      entry.device_url || entry.source_page ? "" : "–",
+      el(
+        "span",
+        {},
+        linkEl(entry.device_url, "Device", { title: `Open the device: ${entry.device_url}` }),
+        entry.device_url && entry.source_page ? " · " : "",
+        linkEl(entry.source_page, "Source", { title: `Firmware source: ${entry.source_page}` }),
+        entry.device_url || entry.source_page ? "" : "–",
+      ),
     ),
   );
   if (canReorder()) {
@@ -99,7 +115,7 @@ function groupTable(entries, openPanel) {
   const head = el(
     "tr",
     {},
-    ...["Entry", "Last check", "Last version", "First seen", "Installed", "State", "Links"].map((label) =>
+    ...["Entry", "Newest version", "Installed", "State", "Links"].map((label) =>
       el("th", { scope: "col", text: label }),
     ),
   );
@@ -140,6 +156,6 @@ export function renderTable(openPanel) {
   sections.push(["Other", shown.filter((entry) => categoryKey(entry) === "other")]);
   for (const [title, entries] of sections) {
     if (entries.length === 0) continue;
-    container.append(el("section", { class: "group" }, el("h2", { text: title }), groupTable(entries, openPanel)));
+    container.append(el("section", { class: "group" }, el("h2", {}, title, el("span", { class: "count", text: String(entries.length) })), groupTable(entries, openPanel)));
   }
 }
